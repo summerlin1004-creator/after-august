@@ -196,6 +196,7 @@ function requestMusic(){
 // Spotify's default interface follows the browser locale, including on a track change.
 function englishPlayer(){
  const widget=$('#stream iframe');
+ if(widget)widget.title='Spotify preview';
  if(!widget||!widget.getAttribute('src'))return;
  const address=new URL(widget.src,document.baseURI);
  if(address.hostname!=='open.spotify.com'||address.searchParams.get('locale')==='en')return;
@@ -207,7 +208,7 @@ languageWatcher.observe($('#stream'),{childList:true,subtree:true,attributes:tru
 window.onSpotifyIframeApiReady=player=>{
  api=player;
  loaded=song;
- api.createController($('#mount'),{uri:uri(song),width:'100%',height:80,locale:'en'},ctl=>{
+ api.createController($('#mount'),{uri:uri(song),width:'100%',height:portrait.matches||innerHeight<=575?152:80,locale:'en'},ctl=>{
   controller=ctl;
   ctl.addListener('ready',()=>{
    ready=true;embedFailed=false;$('#stream').classList.add('ready');
@@ -643,7 +644,12 @@ function route(){
  $('#see').href='#'+filmPath();
  document.title=({roll:'Film',disc:'Listen',print:'Frame '+two(slot+1),camera:'Camera',sleeve:'Sleeve',desk:'V'})[page]+' — After August';
  if(page==='print')print(slot,from);
- if(page==='roll'){marked=-1;positionFilm(Math.round(position),false)}
+ if(page==='roll'){
+  marked=-1;positionFilm(Math.round(position),false);
+  if((!from||from==='desk')&&!reduce.matches){
+   $('#feed').animate([{transform:'translateX(-15%)'},{transform:'none'}],{duration:460,easing:easeOut});
+  }
+ }
  if(page==='disc'){music();requestMusic()}
  if(page==='sleeve')reader.open();
  if(page==='camera'){setPrint();cameraScreen(shot()?'done':'idle')}
