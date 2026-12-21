@@ -77,14 +77,14 @@ li:nth-child(4){margin-top:1.8dvh;padding-top:1.8dvh;border-top:1px solid #36332
 .cassette{position:absolute;top:50%;left:var(--center);width:calc(var(--pitch)*.74);height:calc(var(--pitch)*1.14);translate:-50% -50%;cursor:pointer;z-index:2;
  transition:transform .58s cubic-bezier(.25,.78,.25,1),filter .4s;transform:translate(0,0) rotate(0deg);isolation:isolate}
 .cassette img{position:absolute;width:calc(var(--pitch)*1.44);max-width:none;top:50%;left:50%;translate:-51% -49%;filter:drop-shadow(2px 3px 2px #2918004d) drop-shadow(8px 16px 9px #24190f54);transition:translate .4s,filter .4s}
-.cassette span{position:absolute;left:50%;top:calc(109% + 5px);translate:-50% 0;line-height:1.2;font-size:clamp(.875rem,1.14vw,19px);white-space:nowrap;rotate:3deg;transition:rotate .5s}
+.cassette span{position:absolute;left:50%;top:calc(110% + 9px);translate:-50% 0;line-height:1.2;font-size:clamp(.875rem,1.14vw,19px);white-space:nowrap;rotate:3deg;transition:rotate .5s}
 .cassette[aria-pressed=false]{z-index:1;transform:translate(var(--stowed-x),var(--stowed-y)) rotate(var(--stowed-a))}
 .cassette[aria-pressed=false] span{rotate:calc(3deg - var(--stowed-a));text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 @media(hover:hover){
  .cassette:hover img{translate:-51% -51%;filter:drop-shadow(4px 8px 4px #2918003d) drop-shadow(11px 22px 14px #24190f56)}
 }
 @media(max-aspect-ratio:1/1){
- #rail{--pitch:min(54vw,33dvh);--center:calc(50vw - var(--pitch)*.484);--stowed-x:calc(var(--pitch)*.248);--stowed-y:calc(var(--pitch)*-1.14);--stowed-a:84deg;top:61%}
+ #rail{--pitch:min(54vw,33dvh);--center:calc(50vw - var(--pitch)*.484);--stowed-x:calc(var(--pitch)*.427);--stowed-y:calc(var(--pitch)*-1.14);--stowed-a:84deg;top:61%}
  .cassette[aria-pressed=false] span{top:auto;bottom:calc(100% + 28px)}
 }
 @media(max-width:460px) and (max-aspect-ratio:3/5){
