@@ -271,15 +271,10 @@ li button[aria-current=true]:after{animation:in .24s ease both}
 }
 
 
-/* Keep the interaction on the disc. Open the full Spotify controls on demand. */
+/* Keep one usable set of transport controls at smaller sizes. */
 @media(max-aspect-ratio:1/1),(max-height:575px){
- #disc .player{animation:none}
- #disc .foot{left:50%;width:min(87vw,405px);gap:10px;font-size:clamp(13px,3.4vw,15px)}
- #stream{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,540px);height:352px;margin:0;visibility:hidden;pointer-events:none}
- #stream iframe{height:100%}
- #disc.showPlayer #stream.ready{visibility:visible;pointer-events:auto;animation:in .23s ease-out both}
- #disc.showPlayer :is(#wheel,#songs,.transport){visibility:hidden}
- #disc:not(.showPlayer) :is(#wheel,.liner #songs,.transport){animation:in .23s ease-out both}
+ #disc .foot{left:50%;width:min(82vw,350px);gap:10px;font-size:clamp(13px,3.4vw,15px)}
+ #stream{display:none}
 }
 @media(max-aspect-ratio:1/1){
  #disc .player{width:min(82vw,474px);gap:2.2dvh;margin:0}
@@ -311,10 +306,6 @@ li button[aria-current=true]:after{animation:in .24s ease both}
  #disc .transport button{min-height:10dvh}
  #disc li span small{font-size:11px}
  #disc .foot{bottom:0}
-}
-@media(max-height:470px){
- #stream{width:100vw;height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain}
- #stream iframe{height:352px}
 }
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio:3/4){
  #roll{--level:43%;--pitch:min(74vw,53dvh);--dock:77%}
