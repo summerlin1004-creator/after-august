@@ -274,7 +274,7 @@ wheel.onpointercancel=()=>turning=null;
 wheel.onclick=e=>{if(!e.detail)toggle()};
 /* Pull to expose another frame. Scroll and keys work without dragging. */
 const strip=$('#strip'),rail=$('#rail'),cells=[];
-let position=0,photo=0,leaf=0,drag,own='',flipped=false;
+let position=0,photo=0,drag,own='',flipped=false;
 function positionFilm(value,animate=true){
  position=limit(value,0,7);
  const n=Math.round(position),pitch=rail.offsetHeight;
@@ -342,22 +342,17 @@ function print(i){
 $('#before').onclick=()=>openFrame(photo-1);
 $('#after').onclick=()=>photo===7?go('roll'):openFrame(photo+1);
 $('#flip').onclick=()=>turn(!flipped);
-const pages=['Cover','Inside','Poster'];
-pages.forEach((label,i)=>$('#leaves').append(button(label,()=>openBook(i))));
-function openBook(i){
- leaf=mod(i,book.length);const [image,alt]=book[leaf],art=$('#artImage');
- art.src=src(image+'.webp');art.alt=alt;
- Array.from($('#leaves').children).forEach((e,j)=>e.setAttribute('aria-current',String(leaf===j)));
-}
+const reader=createPhotobook(book,src,reduce);
 function change(delta){
  if(page==='roll'){positionFilm(Math.round(position)+delta);if(cells.includes(document.activeElement))cells[Math.round(position)].focus({preventScroll:true})}
- if(page==='sleeve')openBook(leaf+delta);
+ if(page==='sleeve')reader.turn(delta);
  if(page==='print'){if(delta>0)$('#after').click();else if(photo>0)openFrame(photo-1)}
  if(page==='disc')choose(song+delta);
 }
-for(const b of [$('#printPage'),$('#art')]){
+{
+ const b=$('#printPage');
  let down;
- const tap=()=>page==='print'?turn(!flipped):openBook(leaf+1);
+ const tap=()=>turn(!flipped);
  b.onpointerdown=e=>{if(e.isPrimary&&!e.button){down=e.clientX;b.setPointerCapture(e.pointerId)}};
  b.onpointerup=e=>{
   if(down==null)return;
@@ -482,6 +477,7 @@ function route(){
  const slot=limit((Number(id)||1)-1,0,7)|0;
  if(dest==='print'&&slot===7&&!own)dest='camera';
  const from=page;
+ if(from==='sleeve'&&dest!=='sleeve')reader.close();
  if(from==='camera'&&dest!=='camera'){stop();imported=null}
  if(from==='desk'&&document.activeElement?.classList.contains('spot'))lastFocus=document.activeElement;
  reset();drag=null;turning=null;show($('#notice'),false);
@@ -495,7 +491,7 @@ function route(){
  if(page==='print')print(slot);
  if(page==='roll')positionFilm(Math.round(position),false);
  if(page==='disc'){music();requestMusic()}
- if(page==='sleeve')openBook(leaf);
+ if(page==='sleeve')reader.open();
  if(page==='camera')cameraScreen(own?'done':'idle');
  if(from)(desk&&lastFocus?lastFocus:$('#'+page)).focus({preventScroll:true});
 }
@@ -503,6 +499,7 @@ addEventListener('hashchange',route);
 addEventListener('keydown',e=>{
  if(e.metaKey||e.altKey||e.ctrlKey)return;
  if(e.key==='Escape'){
+  if(page==='sleeve'&&reader.unzoom())return;
   if(press||opening){reset();return}
   if(page==='camera'&&['live','pending','import'].includes(mode)){cameraIdle();return}
   go(page==='print'?'roll':'desk');

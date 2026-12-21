@@ -14,4 +14,12 @@ const tracks = [
  ['Sleepers Awake','Alessio Bax',314.91,.67]
 ];
 const stocks=['Sun 200','Pool 400','Silver 100'];
-const book=[['album-cover','After August, cover'],['water','V in water with floating lemons'],['poster','After August, typography poster']];
+const book=[
+ ['album-cover','Cover. V by the pond, ripples spreading from his feet.'],
+ ['spread-1','V on a garden chair in the shade, then among the lemon trees.'],
+ ['spread-2','A black-and-white portrait and a canopy of green leaves.'],
+ ['spread-3','Light from a skylight falls across an armchair in the afternoon.'],
+ ['spread-4','A red shirt against the grass. A single photograph across both pages.'],
+ ['spread-5','A folded leaf and V floating in the pool among lemons.'],
+ ['poster','After August. The lettering in yellow on forest green.']
+];

@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://summerlin1004-creator.github.io/after-august/assets/d.webp">
 <link rel="icon" href="assets/side-story-regular-v.png">
 <title>After August — V</title>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=3">
 </head>
 <body>
 <header>
@@ -44,12 +44,20 @@
  </div>
  <div class="foot control"><a href="#sleeve">Open sleeve</a><a id="listen" target="_blank" rel="noopener noreferrer">Spotify</a></div>
 </section>
-<section id="sleeve" aria-label="Sleeve artwork" tabindex="-1" hidden>
- <div id="artPage" class="photoPage">
-   <button id="art" class="turn" aria-label="Turn the page"><img alt="" id="artImage"></button>
-   <div class="folio" id="leaves" aria-label="Artwork"></div>
- </div>
- <div class="foot"><a href="#disc">Track list</a></div>
+<section id="sleeve" aria-label="After August photobook" tabindex="-1" hidden>
+ <canvas id="photobook" role="img" aria-label="After August, opening the book" aria-describedby="bookHelp"></canvas>
+ <span id="bookHelp" class="sr">Tap either page, drag across the book, or use the arrow keys. Drag to look around while zoomed in.</span>
+ <span id="bookStatus" role="status" class="sr"></span>
+ <button id="retryBook" hidden>Try again</button>
+ <nav class="bookNav" aria-label="Photobook">
+  <button id="zoomBook" aria-pressed="false">Zoom in</button>
+  <div class="pagination">
+   <button id="earlier" aria-label="Previous spread"><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M33 9Q15 8 3 9M11 2Q8 6 3 9Q9 12 11 16"/></svg></button>
+   <span id="folio">01 / 05</span>
+   <button id="later" aria-label="Next spread"><svg viewBox="0 0 36 18" aria-hidden="true"><path d="M3 9Q18 10 33 9M25 2Q28 6 33 9Q28 11 25 16"/></svg></button>
+  </div>
+  <a href="#disc">Track list</a>
+ </nav>
 </section>
 <section id="roll" aria-label="Contact sheet" tabindex="-1" hidden>
  <div id="rail"><div id="slot"><div id="strip"></div></div><img id="tin" src="assets/roll.webp" alt=""></div>
@@ -84,6 +92,7 @@
 </main>
 <output id="notice" aria-live="polite" hidden></output>
 <noscript>Enable JavaScript to listen and explore.</noscript>
-<script src="data.js"></script>
-<script src="app.js?v=2"></script>
+<script src="data.js?v=3"></script>
+<script src="sleeve.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body></html>
