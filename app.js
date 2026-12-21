@@ -190,10 +190,21 @@ function requestMusic(){
  s.onerror=()=>{embedFailed=true;if(intent)manual()};
  document.head.append(s);
 }
+// Spotify's default interface follows the browser locale, including on a track change.
+function englishPlayer(){
+ const widget=$('#stream iframe');
+ if(!widget||!widget.getAttribute('src'))return;
+ const address=new URL(widget.src,document.baseURI);
+ if(address.hostname!=='open.spotify.com'||address.searchParams.get('locale')==='en')return;
+ address.searchParams.set('locale','en');
+ widget.src=address.href;
+}
+const languageWatcher=new MutationObserver(englishPlayer);
+languageWatcher.observe($('#stream'),{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 window.onSpotifyIframeApiReady=player=>{
  api=player;
  loaded=song;
- api.createController($('#mount'),{uri:uri(song),width:'100%',height:80},ctl=>{
+ api.createController($('#mount'),{uri:uri(song),width:'100%',height:80,locale:'en'},ctl=>{
   controller=ctl;
   ctl.addListener('ready',()=>{
    ready=true;
