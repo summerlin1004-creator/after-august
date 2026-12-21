@@ -164,7 +164,7 @@ function createPhotobook(art, url, motion) {
  // Bend a sheet as a row of constant-length segments. Project its two
  // printed faces separately. The outside edge follows the reader's hand.
  function turning(dir,t,tilt){
-  const count=128, step=W/count, arc=Math.sin(pi*t);
+  const count=Math.max(64,Math.min(128,Math.ceil(W*fit*dpr/6))), step=W/count, arc=Math.sin(pi*t);
   const knots=[];
   let x=0,z=0;
   for(let i=0;i<=count;i++){
@@ -249,7 +249,12 @@ function createPhotobook(art, url, motion) {
   if(zoomed){magnify=zoomFactor();bounds()}
   render();
  }
+ let queued=0;
+ function requestRender(){
+  if(!queued)queued=requestAnimationFrame(()=>{queued=0;render()});
+ }
  function animate(ms,draw,finish){
+  cancelAnimationFrame(queued);queued=0;
   const then=performance.now();
   function tick(now){
    const t=motion.matches?1:clamp((now-then)/ms);
@@ -261,7 +266,7 @@ function createPhotobook(art, url, motion) {
  }
  function settle(commit,duration){
   const start=flip.t, dir=flip.dir;
-  animate(duration??(210+Math.abs((commit?1:0)-start)*385),
+  animate(duration??(155+Math.abs((commit?1:0)-start)*335),
    t=>{flip.t=mix(start,commit?1:0,t)},()=>{
     if(commit){index+=dir;opened=true}
     flip=null;
@@ -280,7 +285,7 @@ function createPhotobook(art, url, motion) {
   const from=magnify, to=on?zoomFactor():1;
   const x=panX,y=panY;
   const endX=on&&!cover(index)&&width<height*.8?Math.min(400*fit*to,800*fit*to-width*.46):0;
-  animate(325,t=>{
+  animate(280,t=>{
    magnify=mix(from,to,t);panX=mix(x,endX,t);panY=mix(y,0,t);
   },done);
  }
@@ -307,7 +312,7 @@ function createPhotobook(art, url, motion) {
   if(id!==session)return;
   pending=false;
   flip={dir,t:0,tilt};
-  settle(true,opening?850:undefined);
+  settle(true,opening?695:undefined);
  }
  function sideAt(e){
   return index===0?1:index===last?-1:e.clientX>width/2?1:-1;
@@ -324,7 +329,7 @@ function createPhotobook(art, url, motion) {
   const dx=e.clientX-hand.x,dy=e.clientY-hand.y;
   if(!hand.moved&&Math.hypot(dx,dy)<6)return;
   hand.moved=true;
-  if(zoomed){panX=hand.ox+dx;panY=hand.oy+dy;bounds();render();return}
+  if(zoomed){panX=hand.ox+dx;panY=hand.oy+dy;bounds();requestRender();return}
   if(Math.abs(dx)<3&&!flip)return;
   const dir=flip?.dir||-Math.sign(dx);
   if(!available(dir)||motion.matches)return;
@@ -332,7 +337,7 @@ function createPhotobook(art, url, motion) {
   if(!img?.complete||!img.naturalWidth||(index+dir===4&&img.naturalWidth<2000))return;
   const t=clamp(-dx*dir/(fit*W*1.55),0,.998);
   flip={dir,t,tilt:clamp(hand.tilt+dy/(fit*400),-1,1)};
-  render();
+  requestRender();
  };
  function release(e,cancel){
   if(!hand||hand.id!==e.pointerId)return;
@@ -359,7 +364,7 @@ function createPhotobook(art, url, motion) {
  window.addEventListener('resize',size);
  function close(){
   session++;active=false;pending=false;
-  cancelAnimationFrame(frame);frame=0;
+  cancelAnimationFrame(frame);frame=0;cancelAnimationFrame(queued);queued=0;
   hand=flip=null;resetZoom();
   retry.hidden=true;retry.onclick=null;
   canvas.width=canvas.height=1;

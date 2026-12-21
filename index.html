@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#dedbd3">
-<meta name="description" content="After August. A record, a roll of film and one exposure left.">
+<meta name="description" content="After August. A record, two rolls of film and one exposure left on each.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="After August">
-<meta property="og:description" content="A record, a roll of film and one exposure left.">
+<meta property="og:description" content="A record, two rolls of film and one exposure left on each.">
 <meta property="og:image" content="https://summerlin1004-creator.github.io/after-august/assets/d.webp">
 <link rel="icon" href="assets/side-story-regular-v.png">
 <title>After August — V</title>
-<link rel="stylesheet" href="site.css?v=5">
+<link rel="stylesheet" href="site.css?v=6">
 </head>
 <body>
 <header>
@@ -60,11 +60,13 @@
  </nav>
 </section>
 <section id="roll" aria-label="Two rolls of film" tabindex="-1" hidden>
+
+ <span id="rollNumber"></span>
  <div id="rail" data-reel="1">
-  <div id="slot"><div id="strip"></div></div>
-  <button class="cassette" aria-pressed="true"><img src="assets/tin-pine.webp" alt=""><span>Roll 01</span></button>
-  <button class="cassette" aria-pressed="false"><img src="assets/tin-clay.webp" alt=""><span>Load 02</span></button>
+  <div id="slot"><div id="feed"><div id="strip"></div></div></div>
  </div>
+ <button class="cassette" aria-pressed="true"><span class="metal"><img src="assets/tin-pine.webp" alt=""></span><span class="load">Load 01</span></button>
+ <button class="cassette" aria-pressed="false"><span class="metal"><img src="assets/tin-clay.webp" alt=""></span><span class="load">Load 02</span></button>
  <div class="foot control"><button id="rewind">Rewind</button><button id="pull">Pull film</button><button id="enlarge">Open 01</button></div>
 </section>
 <section id="print" aria-label="Photographs" tabindex="-1" hidden>
@@ -97,6 +99,6 @@
 <output id="notice" aria-live="polite" hidden></output>
 <noscript>Enable JavaScript to listen and explore.</noscript>
 <script src="data.js?v=4"></script>
-<script src="sleeve.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="sleeve.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body></html>
