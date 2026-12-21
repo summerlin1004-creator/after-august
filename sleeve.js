@@ -17,13 +17,58 @@ function createPhotobook(art, url, motion) {
  let width,height,dpr,fit,frame=0,hand=null,flip=null,zoomed=false,magnify=1,panX=0,panY=0;
  let shadow;
  // Keep the facing pages and their immediate neighbours decoded.
+ // The lawn image has a smaller native negative than the other photographs.
+ // Use its lossless pixels and the original print crop before binding the leaves.
+ // A bounded luminance correction offsets the softness of canvas enlargement.
+ function lawnTexture(img){
+  const source=document.createElement('canvas');
+  source.width=img.naturalWidth;source.height=img.naturalHeight;
+  const pen=source.getContext('2d',{willReadFrequently:true});
+  pen.drawImage(img,0,0);
+  const frame=pen.getImageData(0,0,source.width,source.height);
+  const {data,width:w,height:h}=frame, luma=new Uint8Array(w*h);
+  for(let j=0;j<luma.length;j++){
+   const p=j*4;
+   luma[j]=(data[p]*54+data[p+1]*183+data[p+2]*19)>>8;
+  }
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+   const i=y*w+x;
+   const high=luma[i]-(luma[i-1]+luma[i+1]+luma[i-w]+luma[i+w])*.25;
+   const lift=clamp(high*.42,-8,8);
+   for(let c=0;c<3;c++)data[i*4+c]+=lift;
+  }
+  pen.putImageData(frame,0,0);
+  const page=document.createElement('canvas');
+  page.width=2812;page.height=1758;
+  const p=page.getContext('2d');
+  p.fillStyle='#fff';p.fillRect(0,0,2812,1758);
+  p.imageSmoothingQuality='high';
+  p.drawImage(source,55,25.7,1089.5,648.1,67,97,2678,1593);
+  // Same dimensions and readiness checks for static and curling sheets.
+  return Object.assign(page,{naturalWidth:page.width,naturalHeight:page.height,complete:true});
+ }
+
  function get(n) {
   if(n<0||n>last)return Promise.resolve();
   if(!cache.has(n)){
    const img=new Image();
    img.decoding='async';
-   img.src=url(art[n][0]+'.webp');
-   const ready=img.decode().then(()=>img).catch(err=>{
+   img.src=url(n===4?'lawn.webp':art[n][0]+'.webp');
+   const ready=img.decode().then(()=>{
+    if(n!==4||cache.get(n)?.img!==img)return img;
+    const source=lawnTexture(img);
+    cache.get(n).img=source;
+    return source;
+   }).catch(async err=>{
+    if(n===4&&cache.get(n)?.img===img){
+     const fallback=new Image();
+     fallback.src=url(art[n][0]+'.webp');
+     try{
+      await fallback.decode();
+      if(cache.get(n)?.img===img)cache.get(n).img=fallback;
+      return fallback;
+     }catch{}
+    }
     if(cache.get(n)?.img===img)cache.delete(n);
     throw err;
    });
@@ -101,7 +146,7 @@ function createPhotobook(art, url, motion) {
    ctx.fillStyle=n===0?'#142e20':'#143a2a';ctx.fillRect(x,-500,W,H);
    ctx.drawImage(img,x+(W-w)/2,-500,w,H);
   } else {
-   ctx.drawImage(img,-W,-508,W*2,1016);
+   ctx.drawImage(img,-W,-504,W*2,1008);
   }
   ctx.fillStyle=gradient(0,-509,0,510,[[0,'#ffe8ac0b'],[.28,'#f4ddad07'],[1,'#4e301415']]);
   ctx.fillRect(x,-510,W,1020);
@@ -174,6 +219,7 @@ function createPhotobook(art, url, motion) {
  function render(){
   if(!active)return;
   ctx.resetTransform();
+  ctx.imageSmoothingQuality=flip?'medium':'high';
   ctx.clearRect(0,0,canvas.width,canvas.height);
   const dir=flip?.dir||0, t=flip?.t||0;
   ctx.setTransform(dpr,0,0,dpr,dpr*(width/2+panX),dpr*(height/2-4+panY));
@@ -196,7 +242,7 @@ function createPhotobook(art, url, motion) {
  function size(){
   if(!active)return;
   width=canvas.clientWidth;height=canvas.clientHeight;
-  dpr=Math.min(window.devicePixelRatio||1,2.75,3200/Math.max(width,height));
+  dpr=Math.min(window.devicePixelRatio||1,3,5120/Math.max(width,height),Math.sqrt(12500000/(width*height)));
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   fit=Math.min((width<720 ? .924 : .887)*width/1600,height*.777/1000,(height-118)/1010);
   fit=Math.max(.08,fit);
@@ -283,7 +329,7 @@ function createPhotobook(art, url, motion) {
   const dir=flip?.dir||-Math.sign(dx);
   if(!available(dir)||motion.matches)return;
   const img=cache.get(index+dir)?.img;
-  if(!img?.complete||!img.naturalWidth)return;
+  if(!img?.complete||!img.naturalWidth||(index+dir===4&&img.naturalWidth<2000))return;
   const t=clamp(-dx*dir/(fit*W*1.55),0,.998);
   flip={dir,t,tilt:clamp(hand.tilt+dy/(fit*400),-1,1)};
   render();

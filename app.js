@@ -272,40 +272,78 @@ wheel.onpointerup=e=>{
 };
 wheel.onpointercancel=()=>turning=null;
 wheel.onclick=e=>{if(!e.detail)toggle()};
-/* Pull to expose another frame. Scroll and keys work without dragging. */
-const strip=$('#strip'),rail=$('#rail'),cells=[];
-let position=0,photo=0,drag,own='',flipped=false;
+/* One frame cursor and one visitor print per cartridge, only for this visit. */
+const strip=$('#strip'),rail=$('#rail'),cells=[],tins=all('.cassette');
+const rolls=[exposures,returnTrip],places=[0,0],prints=['',''];
+let reel=0,position=0,photo=0,drag,flipped=false,swapping=false;
+const filmPath=()=>'roll/'+(reel+1);
+const shot=()=>prints[reel];
 function positionFilm(value,animate=true){
  position=limit(value,0,7);
- const n=Math.round(position),pitch=rail.offsetHeight;
+ const n=Math.round(position),step=rail.offsetHeight;
  strip.classList.toggle('drag',!animate||reduce.matches);
- strip.style.transform='translate3d('+(position+(portrait.matches?1.626:1.725))*pitch+'px,0,0)';
- $('#enlarge').textContent=n===7&&!own?'Camera':'Open '+two(n+1);
+ strip.style.transform='translate3d('+(position+1.74)*step+'px,0,0)';
+ $('#enlarge').textContent=n===7&&!shot()?'Camera':'Open '+two(n+1);
  $('#pull').textContent=n===7?'Roll back':'Pull film';
  $('#rewind').disabled=n===0;
  cells.forEach((c,i)=>{c.tabIndex=i===n?0:-1;c.setAttribute('aria-current',String(i===n))});
 }
 function openFrame(i){
- position=limit(i,0,7);go(position===7&&!own?'camera':'print/'+(position+1));
+ if(swapping)return;
+ position=limit(i,0,7);
+ go(position===7&&!shot()?'camera/'+(reel+1):'print/'+(position+1)+'/'+(reel+1));
 }
 function updateCell(){
  const b=cells[7];b.replaceChildren();
- if(own){const img=new Image();img.src=own;img.alt='Your photograph';b.append(img)}
+ if(shot()){const img=new Image();img.src=shot();img.alt='Your photograph';b.append(img)}
  else{const mark=element('span');mark.textContent='One left.';b.append(mark)}
  const num=element('small');num.textContent='08';b.append(num);
- b.setAttribute('aria-label',own?'Your photograph':'Use the last exposure');
+ b.setAttribute('aria-label',shot()?'Your photograph':'Use the last exposure');
 }
-exposures.forEach(([name,alt],i)=>{
+function loadRoll(n,animate=false){
+ places[reel]=Math.round(position);
+ reel=n;position=places[n];drag=null;
+ rail.dataset.reel=String(n+1);
+ tins.forEach((tin,i)=>{
+  const selected=i===reel;
+  tin.setAttribute('aria-pressed',selected);
+  tin.setAttribute('aria-label',(selected?'Roll ':'Load roll ')+two(i+1)+(i?' in brick red':' in green'));
+  tin.querySelector('span').textContent=(selected?'Roll ':'Load ')+two(i+1);
+ });
+ for(let i=0;i<7;i++){
+  const [name,alt]=rolls[n][i],img=cells[i].querySelector('img');
+  img.alt=alt;img.src=src(name+'.webp');
+  cells[i].setAttribute('aria-label','Frame '+two(i+1)+'. '+alt);
+ }
+ updateCell();positionFilm(position,false);
+ if(animate&&!reduce.matches){
+  $('#slot').animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],
+   {duration:520,delay:260,fill:'backwards',easing:'cubic-bezier(.2,.65,.22,1)'});
+ }
+}
+async function exchange(n){
+ if(swapping||n===reel||drag)return;
+ swapping=true;
+ if(!reduce.matches){
+  const retract=$('#slot').animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 100% 0 0)'}],
+   {duration:255,easing:'ease-in',fill:'forwards'});
+  await retract.finished.catch(()=>{});retract.cancel();
+ }
+ swapping=false;
+ if(page==='roll'&&n!==reel)go('roll/'+(n+1));
+}
+tins.forEach((tin,n)=>tin.onclick=()=>{if(n===reel)positionFilm(0);else exchange(n)});
+for(let i=0;i<8;i++){
  const b=button('',e=>{if(e.detail===0)openFrame(i)});b.className='cell';
  if(i<7){
-  const img=new Image();img.alt=alt;img.loading='lazy';img.src=src(name+'.webp');
+  const img=new Image();img.loading='lazy';img.decoding='async';
   const num=element('small');num.textContent=two(i+1);b.append(img,num);
  }
  cells.push(b);strip.append(b);
-});
-updateCell();
+}
+loadRoll(0);
 rail.onpointerdown=e=>{
- if(e.button||!e.isPrimary)return;
+ if(e.button||!e.isPrimary||swapping||e.target.closest('.cassette'))return;
  rail.setPointerCapture(e.pointerId);
  drag={at:position,x:e.clientX,target:cells.indexOf(e.target.closest('.cell')),id:e.pointerId,distance:0};
 };
@@ -328,23 +366,29 @@ $('#pull').onclick=()=>positionFilm(position>=7?6:Math.round(position)+1);
 $('#enlarge').onclick=()=>openFrame(Math.round(position));
 function turn(value){
  flipped=value;$('#printPage').classList.toggle('flipped',value);
- $('#printPage').setAttribute('aria-label',value?exposures[photo][2]+' Show front.':'Turn photograph over');
+ $('#printPage').setAttribute('aria-label',value?(photo===7?'You were here.':rolls[reel][photo][2])+' Show front.':'Turn photograph over');
  $('#flip').textContent=value?'Photograph':'Turn over';
 }
+let printSerial=0;
 function print(i){
  position=photo=i;
- const [name,alt,line]=exposures[i];
- $('#photo').src=i===7?own:src(name+'.webp');$('#photo').alt=alt;
- $('#verse').textContent=i===7?'You were here.':line;$('#stamp').textContent=two(i+1)+' / 08';
- $('#after').textContent=i===7?'Finish':i===6&&!own?'Camera':'Next';
+ const [name,alt,line]=rolls[reel][i],picture=$('#photo'),serial=++printSerial;
+ picture.src=i===7?shot():src(name+'.webp');picture.alt=alt;
+ // Keep the contact print visible until the full scan is decoded.
+ if(i!==7)loadImage(src(name+'-print.webp')).then(img=>{
+  if(page==='print'&&serial===printSerial)picture.src=img.src;
+ }).catch(()=>{});
+ $('#verse').textContent=i===7?'You were here.':line;
+ $('#stamp').textContent='Roll '+two(reel+1)+'  ·  '+two(i+1)+' / 08';
+ $('#after').textContent=i===7?'Finish':i===6&&!shot()?'Camera':'Next';
  $('#before').disabled=i===0;turn(false);
 }
 $('#before').onclick=()=>openFrame(photo-1);
-$('#after').onclick=()=>photo===7?go('roll'):openFrame(photo+1);
+$('#after').onclick=()=>photo===7?go(filmPath()):openFrame(photo+1);
 $('#flip').onclick=()=>turn(!flipped);
 const reader=createPhotobook(book,src,reduce);
 function change(delta){
- if(page==='roll'){positionFilm(Math.round(position)+delta);if(cells.includes(document.activeElement))cells[Math.round(position)].focus({preventScroll:true})}
+ if(page==='roll'){if(swapping)return;positionFilm(Math.round(position)+delta);if(cells.includes(document.activeElement))cells[Math.round(position)].focus({preventScroll:true})}
  if(page==='sleeve')reader.turn(delta);
  if(page==='print'){if(delta>0)$('#after').click();else if(photo>0)openFrame(photo-1)}
  if(page==='disc')choose(song+delta);
@@ -461,21 +505,30 @@ $('#shutter').onclick=()=>{
  c.fillStyle='#1c3526';c.font='29px Type,monospace';
  if(printLogo.naturalWidth)c.drawImage(printLogo,48,h+70,342,67);else c.fillText('After August',48,h+112);
  const date=new Date();
- c.textAlign='right';c.fillText(stocks[stock]+'    '+[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('.')+'    08',w+45,h+112);
+ c.textAlign='right';c.fillText(stocks[stock]+'    '+[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('.')+'    '+two(reel+1)+'-08',w+45,h+112);
  
- own=out.toDataURL('image/jpeg',.95);
- $('#result').src=own;$('#save').href=own;$('#save').download='After-August-08-'+Date.now()+'.jpg';
+ prints[reel]=out.toDataURL('image/jpeg',.95);
+ setPrint();
  position=7;updateCell();cameraScreen('done');
 };
+function setPrint(){
+ const data=shot();
+ if(!data){$('#result').removeAttribute('src');$('#save').removeAttribute('href');return}
+ $('#result').src=data;$('#save').href=data;
+ $('#save').download='After-August-'+two(reel+1)+'-08-'+Date.now()+'.jpg';
+}
 $('#retake').onclick=cameraIdle;
 $('#see').onclick=()=>{position=7};
 addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&page==='camera'&&['pending','live'].includes(mode))cameraIdle()});
 function route(){
- const [raw,id]=location.hash.slice(1).split('/');
+ const [raw,id,rollId]=location.hash.slice(1).split('/');
  let dest=['desk','sleeve','disc','print','roll','camera'].includes(raw)?raw:'desk';
  const slot=limit((Number(id)||1)-1,0,7)|0;
- if(dest==='print'&&slot===7&&!own)dest='camera';
+ const code=dest==='print'?rollId:(dest==='roll'||dest==='camera')?id:null;
+ const chosen=code==='2'?1:code==='1'?0:reel;
+ if(chosen!==reel)loadRoll(chosen,page==='roll'&&dest==='roll');
+ if(dest==='print'&&slot===7&&!shot())dest='camera';
  const from=page;
  if(from==='sleeve'&&dest!=='sleeve')reader.close();
  if(from==='camera'&&dest!=='camera'){stop();imported=null}
@@ -486,13 +539,15 @@ function route(){
  document.body.classList.toggle('dark',page==='camera');
  const desk=page==='desk';
  show($('#mark'),desk);show($('#back'),!desk);
- $('#back').href=page==='print'?'#roll':'#desk';$('#back').textContent=page==='print'?'Back to film':'Put down';
+ const backToFilm=page==='print'||(page==='camera'&&!!id);
+ $('#back').href=backToFilm?'#'+filmPath():'#desk';$('#back').textContent=backToFilm?'Back to film':'Put down';
+ $('#see').href='#'+filmPath();
  document.title=({roll:'Film',disc:'Listen',print:'Frame '+two(slot+1),camera:'Camera',sleeve:'Sleeve',desk:'V'})[page]+' — After August';
  if(page==='print')print(slot);
  if(page==='roll')positionFilm(Math.round(position),false);
  if(page==='disc'){music();requestMusic()}
  if(page==='sleeve')reader.open();
- if(page==='camera')cameraScreen(own?'done':'idle');
+ if(page==='camera'){setPrint();cameraScreen(shot()?'done':'idle')}
  if(from)(desk&&lastFocus?lastFocus:$('#'+page)).focus({preventScroll:true});
 }
 addEventListener('hashchange',route);
@@ -502,7 +557,7 @@ addEventListener('keydown',e=>{
   if(page==='sleeve'&&reader.unzoom())return;
   if(press||opening){reset();return}
   if(page==='camera'&&['live','pending','import'].includes(mode)){cameraIdle();return}
-  go(page==='print'?'roll':'desk');
+  go($('#back').hash.slice(1));
  }
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   e.preventDefault();

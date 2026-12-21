@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://summerlin1004-creator.github.io/after-august/assets/d.webp">
 <link rel="icon" href="assets/side-story-regular-v.png">
 <title>After August — V</title>
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
 <header>
@@ -59,8 +59,12 @@
   <a href="#disc">Track list</a>
  </nav>
 </section>
-<section id="roll" aria-label="Contact sheet" tabindex="-1" hidden>
- <div id="rail"><div id="slot"><div id="strip"></div></div><img id="tin" src="assets/roll.webp" alt=""></div>
+<section id="roll" aria-label="Two rolls of film" tabindex="-1" hidden>
+ <div id="rail" data-reel="1">
+  <div id="slot"><div id="strip"></div></div>
+  <button class="cassette" aria-pressed="true"><img src="assets/tin-pine.webp" alt=""><span>Roll 01</span></button>
+  <button class="cassette" aria-pressed="false"><img src="assets/tin-clay.webp" alt=""><span>Load 02</span></button>
+ </div>
  <div class="foot control"><button id="rewind">Rewind</button><button id="pull">Pull film</button><button id="enlarge">Open 01</button></div>
 </section>
 <section id="print" aria-label="Photographs" tabindex="-1" hidden>
@@ -92,7 +96,7 @@
 </main>
 <output id="notice" aria-live="polite" hidden></output>
 <noscript>Enable JavaScript to listen and explore.</noscript>
-<script src="data.js?v=3"></script>
-<script src="sleeve.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="sleeve.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body></html>
