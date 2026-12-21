@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dedbd3">
+<meta name="description" content="After August. A record, a roll of film and one exposure left.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="After August">
+<meta property="og:description" content="A record, a roll of film and one exposure left.">
+<meta property="og:image" content="https://summerlin1004-creator.github.io/after-august/assets/d.webp">
+<link rel="icon" href="assets/side-story-regular-v.png">
+<title>After August — V</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+<a id="mark" href="#sleeve" aria-label="Open the sleeve"><img alt="V" src="assets/side-story-regular-v.png"></a>
+<a id="back" href="#desk" hidden>Put down</a>
+<button id="sound" aria-label="Play"><img alt="Play" src="assets/play3.png"><span hidden>Pause</span></button>
+</header>
+<main>
+<section id="desk" aria-label="After August" tabindex="-1">
+ <div id="table">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/p.webp"><img id="rest" alt="A film roll, disc and silver camera in the afternoon light." src="assets/d.webp" fetchpriority="high"></picture>
+  <canvas id="moving" hidden></canvas>
+  <a href="#sleeve" class="spot paper" aria-label="Look inside the sleeve"></a>
+  <a href="#roll" class="spot reel" data-object="film" aria-label="Pull out the film"></a>
+  <a href="#disc" class="spot record" data-object="cd" aria-label="Listen to the disc"></a>
+  <a href="#camera" class="spot pocket" data-object="cam" aria-label="Pick up the camera"></a>
+ </div>
+ <div id="hint" class="foot"><img src="assets/lift3.png" alt="Hold to lift"><img src="assets/down3.png" alt="Release to return" hidden><span hidden></span></div>
+ <span id="grip" hidden></span>
+</section>
+<section id="disc" aria-label="Record player" tabindex="-1" hidden>
+ <div class="player">
+  <button id="wheel" aria-label="Play or pause. Turn to select a track."><img src="assets/vinyl.webp" alt="After August CD"></button>
+  <div class="liner">
+    <ol id="songs"></ol>
+    <div class="transport"><button id="prev" aria-label="Previous track">Prev</button><button id="toggle">Play</button><button id="next" aria-label="Next track">Next</button></div>
+    <div id="stream"><div id="mount"></div></div>
+  </div>
+ </div>
+ <div class="foot control"><a href="#sleeve">Open sleeve</a><a id="listen" target="_blank" rel="noopener noreferrer">Spotify</a></div>
+</section>
+<section id="sleeve" aria-label="Sleeve artwork" tabindex="-1" hidden>
+ <div id="artPage" class="photoPage">
+   <button id="art" class="turn" aria-label="Turn the page"><img alt="" id="artImage"></button>
+   <div class="folio" id="leaves" aria-label="Artwork"></div>
+ </div>
+ <div class="foot"><a href="#disc">Track list</a></div>
+</section>
+<section id="roll" aria-label="Contact sheet" tabindex="-1" hidden>
+ <div id="rail"><div id="slot"><div id="strip"></div></div><img id="tin" src="assets/roll.webp" alt=""></div>
+ <div class="foot control"><button id="rewind">Rewind</button><button id="pull">Pull film</button><button id="enlarge">Open 01</button></div>
+</section>
+<section id="print" aria-label="Photographs" tabindex="-1" hidden>
+ <div id="lightbox" class="photoPage">
+  <button class="turn" id="printPage" aria-label="Turn photograph over">
+   <span class="front"><img alt="" id="photo"></span>
+   <span class="reverse"><span id="verse"></span><span id="stamp"></span></span>
+  </button>
+ </div>
+ <div class="foot control"><button id="before">Prev</button><button id="flip">Turn over</button><button id="after">Next</button></div>
+</section>
+<section id="camera" aria-label="Camera" tabindex="-1" hidden>
+ <div class="cameraBody">
+   <div id="stock" role="group" aria-label="Film stock"></div>
+   <div id="finder">
+    <canvas id="view" width="720" height="540" aria-label="Film preview"></canvas>
+    <div id="sight" aria-hidden="true"></div>
+    <div id="gate"><button id="start">Open camera</button><button id="import">Import photo</button></div>
+   </div>
+   <img alt="Your print" id="result" hidden>
+   <div id="live" class="control" hidden><button id="switch">Switch</button><button id="shutter" aria-label="Take photo"></button><button id="end">Close</button></div>
+   <div id="review" class="control" hidden><button id="retake">Retake</button><a id="save" download="After-August-08.jpg">Save JPG</a><a href="#roll" id="see">On film</a></div>
+   <div id="cancel" hidden><button>Cancel</button></div>
+   <p id="private" aria-live="polite">Only on this device.</p>
+ </div>
+ <video muted autoplay playsinline hidden></video>
+ <input id="file" type="file" accept="image/*" hidden>
+</section>
+</main>
+<output id="notice" aria-live="polite" hidden></output>
+<noscript>Enable JavaScript to listen and explore.</noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
