@@ -208,25 +208,6 @@ body.dark{background:#102d23;color:var(--paper)}
 #stream.ready{opacity:1;pointer-events:auto}
 #stream iframe{border:0;width:100%;height:80px;display:block}
 #disc .foot{width:min(82vw,340px)}
-@media(max-aspect-ratio:1/1) {
- #wheel{width:min(60vw,26dvh)}
- .player{gap:1.4dvh;margin-top:0}
- li button{min-height:clamp(38px,5.17dvh,52px)}
- #stream{margin-top:0}
-}
-@media(max-height:740px) and (max-aspect-ratio:1/1) {
- #wheel{width:19dvh}
- li button{min-height:clamp(30px,5.5dvh,41px)}
- li span small{display:inline;margin-left:.5em}
-}
-@media(max-height:510px) and (min-aspect-ratio:1/1){
- #disc .player{grid-template-columns:40% 55%;gap:5%;width:min(90vw,178dvh)}
- .liner{font-size:.84rem}
- #stream{margin-top:0}
- #disc .foot{left:22%;width:31vw;gap:4px;font-size:.82rem}
- li button{min-height:6.9dvh}
-}
-
 /* Photobook. The page surfaces are independent of the controls. */
 .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #photobook{width:100%;height:100%;position:absolute;inset:0;pointer-events:auto;touch-action:pinch-zoom;cursor:grab}
@@ -290,43 +271,51 @@ li button[aria-current=true]:after{animation:in .24s ease both}
 }
 
 
-/* The mobile player needs the full height of the Spotify controller. */
-@media(max-aspect-ratio:1/1), (max-height:575px) {
- #stream,#stream iframe{height:152px}
- #stream{margin-top:0}
+/* Keep the interaction on the disc. Open the full Spotify controls on demand. */
+@media(max-aspect-ratio:1/1),(max-height:575px){
+ #disc .player{animation:none}
+ #disc .foot{left:50%;width:min(87vw,405px);gap:10px;font-size:clamp(13px,3.4vw,15px)}
+ #stream{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,540px);height:352px;margin:0;visibility:hidden;pointer-events:none}
+ #stream iframe{height:100%}
+ #disc.showPlayer #stream.ready{visibility:visible;pointer-events:auto;animation:in .23s ease-out both}
+ #disc.showPlayer :is(#wheel,#songs,.transport){visibility:hidden}
+ #disc:not(.showPlayer) :is(#wheel,.liner #songs,.transport){animation:in .23s ease-out both}
 }
 @media(max-aspect-ratio:1/1){
- .player{width:min(84vw,470px);gap:1dvh}
- #wheel{width:min(58vw,calc(47dvh - 205px),280px)}
- li button{min-height:clamp(34px,5.05dvh,52px);gap:1.34em}
- li:has(small) button{min-height:clamp(38px,5.25dvh,52px)}
- .transport{margin-top:.6dvh}
+ #disc .player{width:min(82vw,474px);gap:2.2dvh;margin:0}
+ #disc #wheel{width:min(64vw,31dvh)}
+ #disc li button{min-height:clamp(40px,5.5dvh,62px);gap:1.45em}
+ .transport{margin-top:2.5dvh}
 }
-@media(max-aspect-ratio:1/1) and (max-height:780px){
- li span small{display:inline;margin-left:.6em;font-size:11px}
- li button,li:has(small) button{min-height:5.02dvh}
- .transport{margin-top:0}
+@media(max-aspect-ratio:1/1) and (max-height:735px){
+ #disc #wheel{width:24dvh}
+ #disc li button{min-height:5.95dvh;gap:1.35em}
+ #disc .player{width:84vw;gap:1.5dvh}
+ #disc li span small{display:block;margin-left:0;font-size:11px}
+ .transport{margin-top:.85dvh}
 }
-@media(max-aspect-ratio:1/1) and (max-height:640px){
- #wheel{width:clamp(60px,calc(50dvh - 213px),100px)}
- .player{gap:.5dvh;width:87vw}
- li button,li:has(small) button{min-height:5dvh;gap:1em;font-size:13px}
- li span small{font-size:10px}
- .transport button{min-height:36px}
+@media(max-aspect-ratio:1/1) and (max-height:620px){
+ #disc #wheel{width:23dvh}
+ #disc li button{min-height:5.9dvh;gap:1.2em;font-size:13px}
+ #disc li span small{display:inline;margin-left:.5em;font-size:10px}
 }
-@media(max-height:650px) and (min-aspect-ratio:1/1){
+@media(max-height:650px) and (orientation:landscape){
  li span small{display:inline;margin-left:.5em}
  .transport{margin-top:.5dvh}
  li button{min-height:6.7dvh}
 }
-@media(max-height:505px) and (min-aspect-ratio:1/1){
- #wheel{width:min(100%,58dvh);justify-self:center}
- #disc .player{gap:4%;grid-template-columns:37% 59%}
- li button{gap:.6em}
- li span small{font-size:11px}
- #disc .foot{left:22%;width:auto;gap:18px}
+@media(orientation:landscape) and (max-height:575px){
+ #disc #wheel{width:min(100%,57dvh);justify-self:center}
+ #disc .player{grid-template-columns:39% 57%;width:min(88vw,182dvh);gap:4%;margin-top:1dvh}
+ #disc li button{min-height:9dvh;gap:1.4em}
+ #disc .transport button{min-height:10dvh}
+ #disc li span small{font-size:11px}
+ #disc .foot{bottom:0}
 }
-
+@media(max-height:470px){
+ #stream{width:100vw;height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain}
+ #stream iframe{height:352px}
+}
 @media(max-aspect-ratio:1/1) and (min-aspect-ratio:3/4){
  #roll{--level:43%;--pitch:min(74vw,53dvh);--dock:77%}
 }
@@ -335,15 +324,4 @@ li button[aria-current=true]:after{animation:in .24s ease both}
 }
 @media(min-aspect-ratio:1/1) and (max-height:440px){
  .cell small{font-size:9px}
-}
-
-@media(orientation:landscape) and (max-height:575px){
- #disc .player{display:grid;width:min(91vw,1050px);height:calc(100dvh - 62px);margin-top:-28px;grid-template-columns:44% 51%;gap:0 5%;grid-template-rows:1fr 152px}
- #disc .liner{grid-area:1/2/3/3;position:static;align-self:center}
- #disc #wheel{width:min(31vw,calc(100dvh - 248px));justify-self:center;align-self:end;margin-bottom:12px}
- #stream{position:absolute;left:max(4.5vw,calc(50vw - 525px));bottom:45px;width:min(40.04vw,462px)}
- #disc .foot{left:50%;width:min(46vw,330px);bottom:1px}
- #disc .player{animation:none}
- #disc li button{min-height:8.6dvh}
- #disc .transport button{min-height:10dvh}
 }

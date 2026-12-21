@@ -177,10 +177,26 @@ function music(){
  $('#listen').href='https://open.spotify.com/track/'+ids[song];
  if(!spinId)spin();
 }
+// Small screens have two faces: the record with its tracks, and the full player.
+const compact=matchMedia('(max-aspect-ratio:1/1), (max-height:575px)');
+const playerView=$('#playerView'),disc=$('#disc');
+function playerFace(expanded){
+ const compactView=compact.matches&&ready;
+ expanded=!!(expanded&&compactView);
+ show(playerView,compactView);
+ playerView.setAttribute('aria-expanded',String(expanded));
+ playerView.textContent=expanded?'Tracks':'Player';
+ disc.classList.toggle('showPlayer',expanded);
+ $('#stream').inert=compact.matches&&!expanded;
+}
+playerView.onclick=()=>playerFace(!disc.classList.contains('showPlayer'));
+compact.addEventListener('change',()=>playerFace(false));
+playerFace(false);
 function manual(){
  if(playing)return;
  clearTimeout(watchdog);if(!ready)embedFailed=true;intent=false;music();
  if(page==='desk')go('disc');
+ if(page==='disc'||page==='desk')playerFace(true);
  if(page==='disc')message(embedFailed?'Open the selected track on Spotify.':'Tap Play inside the Spotify player.');
 }
 function waitForPlay(){
@@ -208,10 +224,10 @@ languageWatcher.observe($('#stream'),{childList:true,subtree:true,attributes:tru
 window.onSpotifyIframeApiReady=player=>{
  api=player;
  loaded=song;
- api.createController($('#mount'),{uri:uri(song),width:'100%',height:portrait.matches||innerHeight<=575?152:80,locale:'en'},ctl=>{
+ api.createController($('#mount'),{uri:uri(song),width:'100%',height:compact.matches?352:80,locale:'en'},ctl=>{
   controller=ctl;
   ctl.addListener('ready',()=>{
-   ready=true;embedFailed=false;$('#stream').classList.add('ready');
+   ready=true;embedFailed=false;$('#stream').classList.add('ready');playerFace(false);
    if(song!==loaded){loaded=song;ctl.loadUri(uri(song),false,0,'dark')}
    if(intent){ctl.play();waitForPlay()}
   });
@@ -498,7 +514,7 @@ function change(delta){
 // after a pause, or a deliberate reversal, starts a new gesture.
 let wheelAt=-1000,integral=0,wheelUsed=false,wheelDir=0;
 addEventListener('wheel',e=>{
- if(!['disc','roll','print','sleeve'].includes(page)||e.ctrlKey||e.metaKey)return;
+ if(!['disc','roll','print','sleeve'].includes(page)||e.ctrlKey||e.metaKey||disc.classList.contains('showPlayer'))return;
  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
  if(!d)return;
  const now=performance.now(),dir=Math.sign(d);
@@ -630,6 +646,7 @@ function route(){
  if(chosen!==reel)loadRoll(chosen,page==='roll'&&dest==='roll');
  if(dest==='print'&&slot===7&&!shot())dest='camera';
  const from=page;
+ if(from==='disc'&&dest!=='disc')playerFace(false);
  if(from==='sleeve'&&dest!=='sleeve')reader.close();
  if(from==='camera'&&dest!=='camera'){stop();imported=null}
  if(from==='desk'&&document.activeElement?.classList.contains('spot'))lastFocus=document.activeElement;
@@ -660,6 +677,7 @@ addEventListener('keydown',e=>{
  if(e.metaKey||e.altKey||e.ctrlKey)return;
  if(e.key==='Escape'){
   if(page==='sleeve'&&reader.unzoom())return;
+  if(page==='disc'&&disc.classList.contains('showPlayer')){playerFace(false);playerView.focus();return}
   if(press||opening){reset();return}
   if(page==='camera'&&['live','pending','import'].includes(mode)){cameraIdle();return}
   go($('#back').hash.slice(1));
