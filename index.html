@@ -12,9 +12,23 @@
 <meta property="og:image" content="https://summerlin1004-creator.github.io/after-august/assets/d.webp">
 <link rel="icon" href="assets/side-story-regular-v.png">
 <title>After August — V</title>
-<link rel="stylesheet" href="site.css?v=9">
+<script id="firstVisit">
+if((!location.hash||location.hash==='#desk')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ document.documentElement.classList.add('arriving');
+ const preload=document.createElement('link');
+ preload.rel='preload';preload.as='image';preload.href='assets/poster.webp';
+ document.head.append(preload);
+}
+</script>
+<style>html.arriving{background:#153628}</style>
+<link rel="stylesheet" href="site.css?v=10">
 </head>
 <body>
+<button id="arrival" aria-label="Skip intro">
+ <canvas id="wake" aria-hidden="true"></canvas>
+ <canvas id="titleInk" width="1042" height="864" aria-hidden="true"></canvas>
+ <img src="assets/side-story-regular-v.png" alt="">
+</button>
 <header>
 <a id="mark" href="#sleeve" aria-label="Open the sleeve"><img alt="V" src="assets/side-story-regular-v.png"></a>
 <a id="back" href="#desk" hidden>Put down</a>
@@ -100,5 +114,5 @@
 <noscript>Enable JavaScript to listen and explore.</noscript>
 <script src="data.js?v=4"></script>
 <script src="sleeve.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body></html>

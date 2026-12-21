@@ -316,3 +316,24 @@ li button[aria-current=true]:after{animation:in .24s ease both}
 @media(min-aspect-ratio:1/1) and (max-height:440px){
  .cell small{font-size:9px}
 }
+
+/* Before the desk, a moving impression of the linen cover. */
+#arrival{display:none}
+.arriving #arrival{
+ position:fixed;inset:0;z-index:20;display:block;width:100%;height:100%;overflow:hidden;
+ padding:0;background:#153628;isolation:isolate;cursor:pointer;
+ animation:uncoverDesk .01s 5s forwards;
+}
+#arrival.flowing{background:transparent}
+#arrival:after{
+ content:"";position:absolute;inset:0;background-image:var(--weave);background-size:192px 192px;
+ mix-blend-mode:soft-light;opacity:calc(.56 * var(--wet,1));pointer-events:none;
+}
+#arrival #wake{position:absolute;inset:0;width:100%;height:100%}
+#titleInk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;opacity:0}
+#arrival img{position:absolute;top:var(--y);right:var(--x);width:clamp(22px,2.04vw,42px);
+ opacity:var(--wet,1);filter:brightness(0) saturate(100%) invert(85%) sepia(52%) saturate(1952%) hue-rotate(348deg) brightness(100%)}
+@keyframes uncoverDesk{to{visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){
+ .arriving #arrival{display:none}
+}

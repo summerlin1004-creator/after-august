@@ -684,4 +684,145 @@ addEventListener('keydown',e=>{
 });
 addEventListener('resize',resize);portrait.addEventListener('change',resize);
 resize();music();chooseStock(0);route();
+// The first ripple starts at the return stroke of the shared A on the printed poster.
+// The water is rendered on a small grid. The lettering stays at its original resolution.
+function prologue(){
+ const root=document.documentElement,curtain=$('#arrival');
+ if(!curtain)return;
+ if(!root.classList.contains('arriving')||reduce.matches||page!=='desk'){
+  root.classList.remove('arriving');curtain.remove();return;
+ }
+ const surface=$('#wake'),ink=$('#titleInk'),header=$('header'),main=$('main');
+ const began=performance.now();
+ let frame=0,ended=false,letterTime=0,deskReady=false;
+ let width,height,water,field,exitTime=0;
+ const smooth=x=>{x=limit(x);return x*x*(3-2*x)};
+ const finish=()=>{
+  if(ended)return;
+  ended=true;clearTimeout(watch);cancelAnimationFrame(frame);
+  root.classList.remove('arriving');curtain.remove();
+  header.inert=main.inert=false;
+  removeEventListener('keydown',skip,true);
+  removeEventListener('hashchange',finish);
+  removeEventListener('pagehide',finish);
+  reduce.removeEventListener('change',finish);
+ };
+ function skip(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key!=='Tab'){e.preventDefault();e.stopImmediatePropagation()}
+  finish();
+ }
+ const watch=setTimeout(finish,4200);
+ try{
+  curtain.onclick=finish;
+  addEventListener('keydown',skip,true);
+  addEventListener('hashchange',finish);
+  addEventListener('pagehide',finish);
+  reduce.addEventListener('change',finish);
+  header.inert=main.inert=true;
+  $('#rest').decode().then(()=>{deskReady=true},()=>{deskReady=true});
+  loadImage(src('poster.webp')).then(poster=>{
+   if(ended||exitTime)return;
+   const c=ink.getContext('2d');
+   c.drawImage(poster,22,275,1042,864,0,0,1042,864);
+   // Key the lemon ink from the same web edition as the back of the book.
+   const print=c.getImageData(0,0,1042,864),rgba=print.data;
+   for(let i=0;i<rgba.length;i+=4){
+    const r=rgba[i],g=rgba[i+1],b=rgba[i+2];
+    const a=smooth((Math.min(r-b,g-b+28)-58)/123);
+    rgba[i]=Math.max(224,r+5);rgba[i+1]=Math.max(183,g+4);rgba[i+2]=Math.min(b+9,68);rgba[i+3]=255*a;
+   }
+   c.putImageData(print,0,0);
+   letterTime=performance.now();
+  }).catch(()=>{});
+  weave();
+  paint(began);
+ }catch{finish()}
+
+ function weave(){
+  const tile=element('canvas'),side=tile.width=tile.height=256;
+  const pen=tile.getContext('2d'),data=pen.createImageData(side,side);
+  let seed=317;
+  function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296-.5}
+  const warp=Array.from({length:side},(_,i)=>rnd()*32+Math.cos(i*Math.PI/2)*15);
+  for(let y=0;y<side;y++){
+   const weft=22*rnd()+8*Math.sin(y*Math.PI/2);
+   for(let x=0;x<side;x++){
+    const k=(x+y*side)*4;
+    data.data[k]=data.data[k+1]=data.data[k+2]=128+warp[x]+weft+103*rnd();
+    data.data[k+3]=255;
+   }
+  }
+  pen.putImageData(data,0,0);
+  curtain.style.setProperty('--weave','url('+tile.toDataURL()+')');
+ }
+
+ function size(){
+  width=innerWidth;height=innerHeight;
+  const scale=Math.min(1,Math.sqrt(110000/(width*height)));
+  const w=surface.width=Math.ceil(width*scale),h=surface.height=Math.ceil(height*scale);
+  const sign=Math.min(width*.79,height*.65,880);
+  ink.style.width=sign+'px';
+  const cx=width*.5-sign*.443,cy=height*.5+sign*.211;
+  const gap=sign*.249,aspect=width<height ? .83 : .69;
+  const radius=new Uint16Array(w*h),tone=new Float32Array(w*h),glint=new Float32Array(w*h);
+  const base=new Float32Array(w*h);
+  let max=0;
+  for(let i=0;i<w*h;i++){
+   const x=((i%w+.5)*width/w-cx)/gap,y=((Math.floor(i/w)+.5)*height/h-cy)/gap;
+   const v=(y+.13*x)/aspect,u=x+.08*y;
+   const d=Math.hypot(u,v),a=Math.atan2(v,u);
+   const w1=Math.sin(a*3+.44*d),w2=Math.sin(a*5-.69*d);
+   const thread=Math.sin(u*6.2+v*1.37+Math.sin(v*5))+Math.cos(v*5-u*3.4);
+   const variation=.071*w1+.053*w2+.026*Math.sin(a*7+1.86*d)+.009*thread;
+   const dist=d+variation*Math.min(1,d)+.012*d*Math.sin(u+v);
+   radius[i]=Math.round(dist*128);max=Math.max(max,radius[i]);
+   // Reflections alternate between the green shade and a warm patch of sun.
+   tone[i]=smooth(.34+.50*Math.sin(a*2-d*1.58)+.31*w1+.055*thread);
+   glint[i]=limit(.53+.23*w2+.24*Math.cos(a*2+d*1.78)+.075*thread+.08*Math.sin(a*9-d),.06,1);
+   base[i]=.52+.12*Math.cos(u*.94+v*.68)+.13*w2*Math.min(1,d)+.09*Math.sin(u*.5-v)+.035*thread-.04*d;
+  }
+  water=surface.getContext('2d');
+  field={radius,tone,glint,base,max,bitmap:water.createImageData(w,h),crest:new Float32Array(max+1),alpha:new Uint8Array(max+1)};
+ }
+
+ function paint(now){
+  if(ended)return;
+  try{
+   if(width!==innerWidth||height!==innerHeight)size();
+   const ms=Math.max(now-began,0);
+   if(!exitTime&&((deskReady&&ms>=1650&&(letterTime&&now-letterTime>975||ms>2130))||ms>=3060))exitTime=now;
+   const exit=exitTime?limit((now-exitTime)/720):0;
+   if(exit>=1){finish();return}
+   const {radius,tone,glint,base,max,bitmap,crest,alpha}=field;
+   const front=.68+7.6*(1-Math.exp(-ms/1120))+.00016*ms;
+   const edge=(max/128+1.6)*exit*exit;
+   // A shared radial profile keeps trigonometry out of the per-pixel animation loop.
+   for(let j=0;j<=max;j++){
+    const d=j/128,age=front-d,phase=(d-.21*front+.068*Math.sin(d*1.7-ms*.0013))*6.283;
+    const peak=Math.max(0,Math.cos(phase));
+    const wave=.66*peak*peak+.31*Math.pow(peak,8)+.12*Math.sin(phase)-.09;
+    crest[j]=smooth(age+.43)*(.67+.31*Math.cos(.83*age))*wave+
+     .46*Math.exp(-age*age*6)+.87*exit*Math.exp(-Math.pow(d-edge-.36,2)*7);
+    alpha[j]=255*(1-smooth(exit*exit))*(1-smooth((edge-d)/1.35));
+   }
+   const p=bitmap.data;
+   for(let i=0,k=0;i<radius.length;i++,k+=4){
+    const j=radius[i],l=base[i],t=tone[i],light=glint[i]*crest[j];
+    p[k]=15+26*l+light*(37+100*t);
+    p[k+1]=38+36*l+light*(71+42*t);
+    p[k+2]=30+22*l+light*(64-41*t);
+    p[k+3]=alpha[j];
+   }
+   water.putImageData(bitmap,0,0);
+   if(!curtain.classList.contains('flowing'))curtain.classList.add('flowing');
+   ink.style.opacity=letterTime?smooth((now-letterTime)/420)*(1-smooth(exit/.55)):0;
+   if(exit)curtain.style.setProperty('--wet',String(1-smooth(exit)));
+   frame=requestAnimationFrame(paint);
+  }catch{finish()}
+ }
+}
+prologue();
+
+
 })();
