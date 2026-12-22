@@ -16,7 +16,7 @@
 if((!location.hash||location.hash==='#desk')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  document.documentElement.classList.add('arriving');
  const preload=document.createElement('link');
- preload.rel='preload';preload.as='image';preload.href='assets/poster.webp';
+ preload.rel='preload';preload.as='image';preload.href='assets/poster.webp?v=03-wide';
  document.head.append(preload);
 }
 </script>
@@ -113,6 +113,6 @@ if((!location.hash||location.hash==='#desk')&&!matchMedia('(prefers-reduced-moti
 <output id="notice" aria-live="polite" hidden></output>
 <noscript>Enable JavaScript to listen and explore.</noscript>
 <script src="data.js?v=4"></script>
-<script src="sleeve.js?v=9"></script>
-<script src="app.js?v=11"></script>
+<script src="sleeve.js?v=10"></script>
+<script src="app.js?v=12"></script>
 </body></html>

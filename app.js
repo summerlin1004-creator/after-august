@@ -2,7 +2,7 @@
 (()=>{
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
 const two=n=>String(n).padStart(2,'0'), mod=(i,l)=>(i%l+l)%l, limit=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
-const src=file=>window.portfolioFiles?.[file]||'assets/'+file;
+const src=file=>window.portfolioFiles?.[file]||'assets/'+file+(file==='poster.webp'?'?v=03-wide':'');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'), portrait=matchMedia('(max-aspect-ratio:1/1)');
 const element=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e};
 const button=(label,action)=>{const b=element('button');b.textContent=label;b.onclick=action;return b};
@@ -747,7 +747,10 @@ function prologue(){
   loadImage(src('poster.webp')).then(poster=>{
    if(ended||exitTime)return;
    const c=ink.getContext('2d');
-   c.drawImage(poster,22,275,1042,864,0,0,1042,864);
+   // Keep the complete shared A in frame on the taller A1 print.
+   const sw=poster.naturalWidth*.968,sh=sw*ink.height/ink.width;
+   const sx=(poster.naturalWidth-sw)/2,sy=poster.naturalHeight*.49-sh/2;
+   c.drawImage(poster,sx,sy,sw,sh,0,0,ink.width,ink.height);
    // Key the lemon ink from the same web edition as the back of the book.
    const print=c.getImageData(0,0,1042,864),rgba=print.data;
    for(let i=0;i<rgba.length;i+=4){
@@ -787,7 +790,7 @@ function prologue(){
   const sign=Math.min(width*.79,height*.65,880);
   ink.style.width=sign+'px';
   const cx=width*.5-sign*.443,cy=height*.5+sign*.211;
-  const gap=sign*.249,aspect=width<height ? .83 : .69;
+  const gap=sign*.287,aspect=width<height ? .83 : .69;
   const radius=new Uint16Array(w*h),tone=new Float32Array(w*h),glint=new Float32Array(w*h);
   const base=new Float32Array(w*h);
   let max=0;

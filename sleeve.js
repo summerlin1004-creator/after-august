@@ -134,6 +134,25 @@ function createPhotobook(art, url, motion) {
   }
   ctx.restore();
  }
+ // Pre-filter only the linen print when it is displayed small.
+ // A direct, rotated downscale can turn the fine weave into false ripples.
+ const posterSizes=new WeakMap();
+ function posterAtScale(image){
+  const target=H*fit*dpr*magnify;
+  while(image.height>target*1.68&&image.height>256){
+   let half=posterSizes.get(image);
+   if(!half){
+    half=document.createElement('canvas');
+    half.width=Math.round(image.width/2);half.height=Math.round(image.height/2);
+    const pen=half.getContext('2d');
+    pen.imageSmoothingQuality='high';
+    pen.drawImage(image,0,0,half.width,half.height);
+    posterSizes.set(image,half);
+   }
+   image=half;
+  }
+  return image;
+ }
  // Keep the front and back artwork uncropped, including the fine lettering.
  function print(n,side) {
   if((!n&&side<0)||(n===last&&side>0))return;
@@ -144,7 +163,7 @@ function createPhotobook(art, url, motion) {
   if(cover(n)){
    const w=Math.min(W,H*img.naturalWidth/img.naturalHeight);
    ctx.fillStyle=n===0?'#142e20':'#143a2a';ctx.fillRect(x,-500,W,H);
-   ctx.drawImage(img,x+(W-w)/2,-500,w,H);
+   ctx.drawImage(n===last?posterAtScale(img):img,x+(W-w)/2,-500,w,H);
   } else {
    ctx.drawImage(img,-W,-504,W*2,1008);
   }
@@ -195,7 +214,8 @@ function createPhotobook(art, url, motion) {
    const face=dir*(b.x-a.x)>=0?dir:-dir;
    const n=face===dir?index:index+dir, image=cache.get(n)?.img;
    if(!image)continue;
-   const iw=image.naturalWidth,ih=image.naturalHeight;
+   const sheet=n===last?posterAtScale(image):image;
+   const iw=sheet.width,ih=sheet.height;
    const cell=cover(n)?iw:iw/2;
    const j=face>0?i:count-i-1;
    const pageWidth=cover(n)?Math.min(W,H*iw/ih):W;
@@ -207,7 +227,7 @@ function createPhotobook(art, url, motion) {
    if(dw<.015)continue;
    const y=(a.top+b.top)*.5,h=(a.h+b.h)*.5;
    const extend=.88/(fit*dpr*magnify);
-   if(u1>u0)ctx.drawImage(image,sx,0,cell*(u1-u0),ih,dx,y,dw+extend,h);
+   if(u1>u0)ctx.drawImage(sheet,sx,0,cell*(u1-u0),ih,dx,y,dw+extend,h);
    else {ctx.fillStyle='#143a2a';ctx.fillRect(dx,y,dw+extend,h)}
    const norm=1-Math.min(1,dw/step);
    const shade=norm*.41+arc*(face===dir ? .06 : .14)-arc*.16*Math.exp(-Math.pow((i/count-.68)/.19,2));
