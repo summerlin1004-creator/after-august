@@ -160,6 +160,7 @@ const ids=['4HAOgAnILvXCbSODMoRnmD','54bg1e6ABcZfpU3yzwxnPf','7pgbDdy7ax962o9d2x
 const wheel=$('#wheel'),trackButtons=[],uri=i=>'spotify:track:'+ids[i];
 let song=0,loaded=-1,intent=false,playing=false,rotation=0,spinId=0,spinTime=0,turning;
 let controller=null,api=null,started=false,ready=false,watchdog,embedFailed=false;
+let trackPosition=0,trackDuration=0,pausePending=false;
 function spin(time){
  spinId=0;
  if(page!=='disc')return;
@@ -207,6 +208,31 @@ function englishPlayer(){
 }
 const languageWatcher=new MutationObserver(englishPlayer);
 languageWatcher.observe($('#stream'),{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+function playingTrack(){
+ if(playing||pausePending)return;
+ clearTimeout(watchdog);playing=intent=true;music();
+}
+function playbackUpdate({data:d}){
+ if(d.playingURI&&d.playingURI!==uri(song))return;
+ if(d.isBuffering)return;
+ if(pausePending){
+  if(d.isPaused)pausePending=false;
+  return;
+ }
+ // Spotify reports the preview's own duration. At completion the cursor
+ // can reach the end before a pause, or reset to zero with the pause.
+ const previous=trackPosition;
+ if(d.duration>0)trackDuration=d.duration;
+ if(Number.isFinite(d.position))trackPosition=d.position;
+ const atEnd=trackDuration>0&&trackPosition>=trackDuration-(d.isPaused?50:0);
+ const reset=d.isPaused&&trackPosition===0&&previous>0;
+ if(playing&&intent&&(atEnd||reset)){
+  choose(song+1,true);
+  return;
+ }
+ if(!d.isPaused)playingTrack();
+ else if(playing){playing=intent=false;music()}
+}
 window.onSpotifyIframeApiReady=player=>{
  api=player;
  loaded=song;
@@ -215,33 +241,30 @@ window.onSpotifyIframeApiReady=player=>{
   ctl.addListener('ready',()=>{
    ready=true;embedFailed=false;$('#stream').classList.add('ready');
    if(song!==loaded){loaded=song;ctl.loadUri(uri(song),false,0,'dark')}
-   if(intent){ctl.play();waitForPlay()}
+   if(intent&&!playing){ctl.play();waitForPlay()}
   });
   ctl.addListener('playback_started',e=>{
    if(e.data.playingURI&&e.data.playingURI!==uri(song))return;
-   clearTimeout(watchdog);playing=intent=true;music();
+   playingTrack();
   });
-  ctl.addListener('playback_update',e=>{
-   const d=e.data;
-   if(d.playingURI&&d.playingURI!==uri(song))return;
-   if(d.isBuffering||playing===!d.isPaused)return;
-   if(!d.isPaused){clearTimeout(watchdog);playing=intent=true}
-   else if(playing){playing=intent=false}
-   music();
-  });
+  ctl.addListener('playback_update',playbackUpdate);
  });
 };
 function choose(i,start=intent){
- song=mod(i,tracks.length);intent=start;clearTimeout(watchdog);
+ const next=mod(i,tracks.length);
+ if(next!==song){trackPosition=trackDuration=0;playing=false}
+ song=next;intent=start;pausePending=false;clearTimeout(watchdog);
  if(embedFailed&&start){
   intent=false;music();window.open($('#listen').href,'_blank','noopener,noreferrer');return;
  }
  requestMusic();
  if(ready&&controller){
   if(loaded!==song){
-   playing=false;loaded=song;controller.loadUri(uri(song),false,0,'dark');
+   loaded=song;controller.loadUri(uri(song),false,0,'dark');
   }
-  if(start)controller.play();else{playing=false;controller.pause()}
+  if(start){
+   if(trackPosition>0)controller.resume();else controller.play();
+  }else{pausePending=playing;playing=false;controller.pause()}
  }
  if(start)waitForPlay();
  music();
